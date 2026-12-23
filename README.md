@@ -2,6 +2,12 @@
 
 [Open Redirect Timing](https://maestrogtm.com/redirect-timing/) to inspect a browser network log on your own device. The example follows a landing page through two redirects. It takes 76 ms to reach the regional URL and another 164 ms to reach the demo URL. The second redirect drops the creative label. The final page takes another 350 ms to respond. That last request is excluded from the 240 ms redirect total.
 
+## Check a redirect budget
+
+The example starts with a 200 ms limit and reports a 40 ms overrun. Enter a whole number of milliseconds to set a budget per chain. A zero budget flags any measured redirect time. The tool compares unrounded request times before formatting the result. A partial chain can already exceed the limit, but only a complete chain with known timings can pass.
+
+Your first file starts with the limit blank. Compare two HAR files against the same budget by opening them one after the other. **Clear report** clears your limit as well.
+
 ## Run locally
 
 Use Node.js 22 or newer for the tests. The browser version uses plain ES modules with no build step. Run these commands inside the repository.

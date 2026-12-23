@@ -16,6 +16,26 @@ const item = (name,cls,text) => {
   return node
 }
 let chains=[], revision=0
+function checkBudget(){
+  const c=chains[Number($('chain').value)]
+  if(!c)return
+  const field=$('limit'), result=$('margin')
+  const input=field.value.trim()
+  const report=(state,message)=>{
+    field.setAttribute('aria-invalid',String(state==='invalid'))
+    result.dataset.result=state
+    result.textContent=message
+  }
+  if(!input)return report('empty','Enter a limit to check this chain.')
+  if(!/^[0-9]+$/.test(input)||!Number.isSafeInteger(Number(input)))
+    return report('invalid','Use a whole number of milliseconds, zero or more.')
+  const incomplete=!c.complete||c.timingIncomplete
+  if(!Number.isFinite(c.durationMs))return report('unknown','Unable to compare this total.')
+  const diff=c.durationMs-Number(input)
+  if(diff>0)return report('over',(incomplete?'At least ':'')+ms(diff)+' over budget')
+  if(incomplete)return report('unknown','Incomplete data. Cannot confirm this chain is within budget.')
+  report('within',diff===0?'Exactly at budget':ms(-diff)+' under budget')
+}
 function draw(){
   const c=chains[Number($('chain').value)]
   if(!c)return
@@ -23,7 +43,8 @@ function draw(){
   report.replaceChildren()
   const length=c.hops.length
   const sum=c.hops.every(h=>h.durationMs===null)?'Unknown':ms(c.durationMs)
-  report.append(item('h2','metric',sum),item('p','small',(c.timingIncomplete?'Known time across ':'Total time across ')+length+' observed redirect'+(length===1?'':'s')+(c.finalStatus?' · Final response '+c.finalStatus:'')))
+  checkBudget()
+  $('summary').replaceChildren(item('h2','metric',sum),item('p','small',(c.timingIncomplete?'Known time across ':'Total time across ')+length+' observed redirect'+(length===1?'':'s')+(c.finalStatus?' · Final response '+c.finalStatus:'')))
   if(!c.complete)report.append(item('p','note','Partial chain. '+(reasons[c.reason]||'Review the log.')))
   if(c.timingIncomplete)report.append(item('p','note','The log lacks a usable time for at least one step.'))
   let offset=0
@@ -52,12 +73,20 @@ function clear(){
   revision++
   chains=[]
   $('file').value=''
+  $('summary').replaceChildren()
+  $('margin').textContent=''
   $('chain').replaceChildren()
   $('report').replaceChildren()
   $('results').hidden=$('reset').hidden=true
   $('message').textContent=''
 }
+let ownLimit=''
 function show(har,sample){
+  $('limit').value=sample?'200':ownLimit
+  $('limit').oninput=()=>{
+    if(!sample)ownLimit=$('limit').value
+    checkBudget()
+  }
   if(har?.log?.entries?.length>5000)throw Error()
   const result=analyze(har)
   chains=result.chains
@@ -69,7 +98,7 @@ function show(har,sample){
   draw()
 }
 $('chain').onchange=draw
-$('reset').onclick=()=>{clear();$('choose').focus()}
+$('reset').onclick=()=>{ownLimit='';$('limit').value='';clear();$('choose').focus()}
 $('choose').onclick=()=>$('file').click()
 $('demo').onclick=()=>{clear();show(demo(),true)}
 $('file').onchange=async()=>{
