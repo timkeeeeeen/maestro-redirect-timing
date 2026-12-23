@@ -8,6 +8,10 @@ The example starts with a 200 ms limit and reports a 40 ms overrun. Enter a whol
 
 Your first file starts with the limit blank. Compare two HAR files against the same budget by opening them one after the other. **Clear report** clears your limit as well.
 
+## Test campaign links before launch
+
+[Run the k6 example](examples/k6/) to catch a missing, changed, or repeated campaign tag. The local server demonstrates how the final page can return 200 even when the redirect has lost the creative label.
+
 ## Run locally
 
 Use Node.js 22 or newer for the tests. The browser version uses plain ES modules with no build step. Run these commands inside the repository.
