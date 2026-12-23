@@ -12,6 +12,8 @@ Your first file starts with the limit blank. Compare two HAR files against the s
 
 [Run the k6 example](examples/k6/) to catch a missing, changed, or repeated campaign tag. The local server demonstrates how the final page can return 200 even when the redirect has lost the creative label.
 
+[Run the Apache JMeter example](examples/jmeter/) to find the failing redirect in the JTL results and return a failure code to your build when an assertion fails.
+
 ## Run locally
 
 Use Node.js 22 or newer for the tests. The browser version uses plain ES modules with no build step. Run these commands inside the repository.
