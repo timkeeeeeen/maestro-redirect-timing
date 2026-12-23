@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Redirect Timing | Check redirect delays and lost UTM tags | Maestro</title>
+<meta name="description" content="Open a HAR file in your browser to measure HTTP redirect times and find the redirect that dropped a UTM tag or click ID. No upload or signup.">
+<link rel="canonical" href="https://maestrogtm.com/redirect-timing/">
+<style>
+@font-face{font-family:Geist;src:url(/assets/fonts/Geist-Variable.woff2) format('woff2');font-display:swap;font-weight:100 900}
+:root{--bg:#0d0e0c;--lime:#c8ff1a;--fg:#f6f6f1;--line:#383a35;--soft:#b9bcb1;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);margin:0;font:17px/1.52 Geist,system-ui,sans-serif}main,nav,footer{max-width:1100px;width:90%;margin:auto}a{color:inherit;text-underline-offset:.2em}a:hover{color:var(--lime)}nav,footer,.row,.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}nav,footer{padding:22px 0;font-size:15px}nav{border-bottom:1px solid var(--line)}nav img{display:block;width:132px;filter:brightness(0) invert(1)}header{padding:clamp(36px,6vw,72px) 0 32px;max-width:810px}h1,h2,h3,p{margin:0}h1{font-size:clamp(47px,7.6vw,94px);line-height:1;font-weight:590;letter-spacing:-.065em;margin:16px 0 21px}header p{max-width:690px;font-size:clamp(18px,2vw,23px);letter-spacing:-.02em;color:#d3d6cd}.label{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--lime)}
+.tool{border:1px solid var(--line);border-radius:16px;background:#171815;overflow:hidden}.input,#results{padding:clamp(18px,3vw,34px)}.input{border-bottom:1px solid var(--line)}button,.button,select{background:#242622;border:1px solid #585b51;border-radius:8px;color:inherit;padding:12px 18px;font:600 16px/1.4 Geist,system-ui,sans-serif;cursor:pointer;min-height:46px}button:hover,select:hover{border-color:var(--lime)}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9cbaff;outline-offset:4px}button.primary{background:var(--lime);border-color:var(--lime);color:#111}.actions{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--soft)}.input .small{margin-top:16px}.metric{font-weight:560;font-size:clamp(34px,5vw,56px);letter-spacing:-.05em;margin:6px 0;line-height:1.15}.bar{display:grid;grid-template-columns:130px 1fr 86px;gap:14px;padding:12px 0 4px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}.track{height:13px;display:flex;border-radius:3px;background:#31342e;overflow:hidden}.span{display:block;background:var(--lime);border-radius:3px}.hop{border-top:1px solid var(--line);margin-top:18px}.note{color:#ffca8c;font-size:16px;overflow-wrap:anywhere}.tip{margin-top:20px}.guidance{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:52px 0}.guidance p,li{color:#c8cbc1;margin:12px 0}h2{letter-spacing:-.035em;font-size:26px;line-height:1.2}ol{padding-left:22px}li::marker{color:var(--lime)}footer{border-top:1px solid var(--line);margin-bottom:35px}select{max-width:100%}#reset{font-size:15px;background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:6px}#message:not(:empty){margin:20px 0;color:#ffca8c}code{overflow-wrap:anywhere}
+@media(max-width:650px){.guidance{grid-template-columns:1fr;gap:20px;padding:36px 0}.bar{grid-template-columns:98px 1fr 65px;gap:8px;font-size:14px}.actions button{flex:1;padding:12px 6px;font-size:15px}.actions{width:100%;gap:8px}nav img{width:100px}nav{font-size:13px}.row{gap:6px}footer{gap:18px}}
+</style>
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<nav><a href="/" aria-label="Maestro home"><img src="/assets/maestro-logo.svg" alt="Maestro"></a><a href="/linkedin-ads-reporting/">LinkedIn ads reporting ↗</a></nav>
+<main>
+<header><div class="label">Landing page tools &nbsp; / &nbsp; Redirect timing</div>
+<h1>Where did the click go?</h1>
+<p>See how long each HTTP redirect took and which step dropped a campaign tag. Open a browser network log or try the example below.</p></header>
+<section class="tool" aria-label="Redirect timing report">
+<div class="input">
+<div class="row"><div class="actions"><button id="choose" class="primary">Open HAR file</button><button id="demo">Try example</button></div><button id="reset" hidden>Clear report</button></div>
+<input id="file" type="file" accept=".har,.json,application/json" hidden>
+<p class="small">Your browser reads the file locally. Nothing in it gets uploaded. Use a sanitized HAR up to 10 MB and 5,000 entries. Even sanitized files can contain private data.</p>
+<noscript>Enable JavaScript to read a HAR file on this device.</noscript>
+<p id="message" role="alert"></p>
+</div>
+<div id="results" hidden>
+<div class="row"><span id="source" class="label"></span><select aria-label="Redirect chain" id="chain" hidden></select></div>
+<div id="report" role="status"></div>
+</div>
+</section>
+<div class="guidance">
+<section><h2>How to get a HAR file</h2><ol>
+<li>Open a fresh Chrome tab and open Developer Tools. In Network, turn on Preserve log and clear the list.</li>
+<li>Visit the tagged landing page you want to test. Wait for the final page to load.</li>
+<li>Export the network log as a sanitized HAR file. Open the file above. Keep a separate log for each test.</li>
+</ol></section>
+<section><h2>How to read the result</h2><p>The total adds the recorded request times for HTTP redirects. It excludes the final response, page rendering, and any gaps between requests. The checker skips known subresources. Logs without resource types may include redirects for images or scripts.</p>
+<p>Compare the same test before and after removing a step. Check which UTM fields and click IDs reach the page. A missing tag can still appear in your reports if your site saved it earlier.</p>
+<p class="small">This check covers HTTP redirects in the log. JavaScript navigation, meta refreshes, and analytics events need separate checks.</p></section>
+</div>
+</main>
+<footer><a href="/linkedin-ads-reporting/">Trace a LinkedIn click through to pipeline ↗</a><a href="/privacy/">Privacy</a></footer>
+</body></html>
