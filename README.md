@@ -19,6 +19,8 @@ python3 -m http.server --bind 127.0.0.1 8080
 
 Open http://127.0.0.1:8080/ and choose **Try example**. The public site supplies the logo and typeface. The local tool also works without those assets.
 
+[Run the Playwright exercise](examples/) to capture two local HAR files and find the redirect that drops a campaign tag. Both visits return HTTP 200. Only one keeps the creative label.
+
 ## Read a report
 
 1. Open Chrome DevTools. In Network, enable Preserve log, clear the list, and navigate to the tagged URL. Record one test at a time.

@@ -1,0 +1,3 @@
+*.har
+.venv/
+__pycache__/
